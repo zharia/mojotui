@@ -26,17 +26,17 @@ workspace_moji="$(sed -n 's/^mojo-moji = "\([^"]*\)"$/\1/p' pixi.toml)"
   echo "recipe version '$recipe_version' does not match workspace '$workspace_version'" >&2
   exit 1
 }
-[[ "$workspace_mojo" == "==1.0.0" ]] || {
-  echo "workspace must pin mojo ==1.0.0; found '${workspace_mojo:-none}'" >&2
+[[ "$workspace_mojo" =~ ^==[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+  echo "workspace must pin one exact stable Mojo version; found '${workspace_mojo:-none}'" >&2
   exit 1
 }
-[[ "$workspace_moji" == "==0.1.0" ]] || {
-  echo "workspace must pin mojo-moji ==0.1.0; found '${workspace_moji:-none}'" >&2
+[[ "$workspace_moji" =~ ^==[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+  echo "workspace must pin one exact stable Moji package version; found '${workspace_moji:-none}'" >&2
   exit 1
 }
 
 for section in build host run; do
-  for expected in "mojo-compiler ==1.0.0" "mojo-moji ==0.1.0"; do
+  for expected in "mojo-compiler ${workspace_mojo}" "mojo-moji ${workspace_moji}"; do
     awk -v wanted="$section" -v expected="$expected" '
       $0 == "requirements:" { in_requirements = 1; next }
       in_requirements && /^[^ ]/ { in_requirements = 0 }
